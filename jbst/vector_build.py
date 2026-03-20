@@ -5373,8 +5373,8 @@ def create_mrna_from_dict(metadata, input_dict, show_plot=True, source=_cwd):
 
             if "predict_mrna" not in input_dict.keys():
                     pmrna = False
-                else:
-                    pmrna = int(input_dict["predict_mrna"])
+            else:
+                pmrna = int(input_dict["predict_mrna"])
 
             project = sequence_enrichment_denovo(
                 project,
