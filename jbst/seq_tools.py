@@ -2607,6 +2607,9 @@ def load_metadata(
         capacity = os.path.join(source, "data/vector_capacity.xlsx")
         capacity = pd.read_excel(capacity)
 
+        cds_rm = os.path.join(source, "data/check_list_mrna.xlsx")
+        cds_rm = pd.read_excel(cds_rm)
+
         if linkers == True:
             linkers = os.path.join(source, "data/linkers.xlsx")
             linkers = pd.read_excel(linkers)
@@ -2682,6 +2685,7 @@ def load_metadata(
             "capacity": capacity,
             "backbone": backbone,
             "restriction": restriction,
+            "motifs": cds_rm
         }
 
         print("\nMetadata has loaded successfully")
@@ -2692,7 +2696,7 @@ def load_metadata(
         return None
 
 
-def codon_otymization(
+def codon_optimization(
     sequence: str,
     metadata: dict,
     species: str = "human",
@@ -2720,6 +2724,8 @@ def codon_otymization(
             species = "human"
 
         codons = metadata["codons"]
+        motifs_to_rm = list(set(metadata["motifs"]['Sequence']))
+
 
         codons = codons[codons["Species"] == species.lower()]
         seq_codon = [sequence[y : y + 3].upper() for y in range(0, len(sequence), 3)]
@@ -2835,6 +2841,13 @@ def codon_otymization(
                     end = match.end() - 1
                     if (start, end) not in skip_list:
                         results.append({"motif": nc, "start": start, "end": end})
+                        
+            for motif in motifs_to_rm:
+                for match in re.finditer(motif, temporary_seq):
+                    start = match.start()
+                    end = match.end() - 1
+                    if (start, end) not in skip_list:
+                        results.append({"motif": motif, "start": start, "end": end})
 
             tmp_motif = pd.DataFrame(results)
 
@@ -2900,6 +2913,11 @@ def codon_otymization(
                     ):
                         overlapping_df["new_triplets"][o] = aa_df.loc[0, "Triplet"]
                         overlapping_df["new_fraction"][o] = aa_df.loc[0, "Fraction"]
+                    elif aa_df.loc[1, "Triplet"] != str(
+                        overlapping_df.loc[o, "triplets"]
+                    ):
+                        overlapping_df["new_triplets"][o] = aa_df.loc[1, "Triplet"]
+                        overlapping_df["new_fraction"][o] = aa_df.loc[1, "Fraction"]
                     else:
                         overlapping_df["new_triplets"][o] = None
                         overlapping_df["new_fraction"][o] = None
@@ -2912,7 +2930,14 @@ def codon_otymization(
                 overlapping_df = overlapping_df.sort_values(
                     ["diff"], ascending=[True]
                 ).reset_index(drop=True)
-
+                
+                if len(overlapping_df['triplets']) > 1 and len(set(overlapping_df['triplets'])) == 1:
+                    
+                    ixn_c = (len(overlapping_df['triplets'])-1)//2
+                    
+                    overlapping_df = overlapping_df.iloc[ixn_c:ixn_c+1, :].reset_index(drop=True)
+                    
+                    
                 if len(overlapping_df.index) > 0:
                     temporary_seq = list(temporary_seq)
                     temporary_seq[
@@ -2922,6 +2947,7 @@ def codon_otymization(
                     changed.append(
                         (int(overlapping_df["start"][0]), int(overlapping_df["end"][0]))
                     )
+
 
         df[0] = [
             temporary_seq[y : y + 3].upper() for y in range(0, len(temporary_seq), 3)
@@ -2972,10 +2998,9 @@ def codon_otymization(
 
     except:
         print(
-            "\nSomething went wrong - codon_otymization. Check the input or contact us!"
+            "\nSomething went wrong - codon_optimization. Check the input or contact us!"
         )
         return None
-
 
 def check_restriction(sequence: str, metadata):
     """

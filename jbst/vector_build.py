@@ -560,7 +560,7 @@ def sequence_enrichment(
 
         if run == True:
             for tn in range(0, len(project["transcripts"]["sequences"]["sequence"])):
-                tmp = codon_otymization(
+                tmp = codon_optimization(
                     project["transcripts"]["sequences"]["vector_sequence"][tn],
                     metadata,
                     species,
@@ -648,7 +648,7 @@ def sequence_enrichment_denovo(
             species = "human"
 
         if run == True:
-            tmp = codon_otymization(
+            tmp = codon_optimization(
                 project["transcripts"]["sequences"]["sequence"],
                 metadata,
                 species,
@@ -757,7 +757,7 @@ def sequence_enrichment_alternative(
                 for tn in range(
                     0, len(project["transcripts"]["alternative"][f"var{n}"]["sequence"])
                 ):
-                    tmp = codon_otymization(
+                    tmp = codon_optimization(
                         project["transcripts"]["alternative"][f"var{n}"]["sequence"][
                             tn
                         ],
@@ -817,7 +817,7 @@ def sequence_enrichment_alternative_denovo(
                 "sequence_name"
             ]
 
-            tmp = codon_otymization(
+            tmp = codon_optimization(
                 project["transcripts"]["alternative"][f"var{n}"]["sequence"],
                 metadata,
                 species,

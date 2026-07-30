@@ -224,7 +224,7 @@ def test_codon_optimization(species):
           """
     seq = st.clear_sequence(seq)
     metadata = st.load_metadata(linkers=False)
-    res = st.codon_otymization(seq, metadata, species=species)
+    res = st.codon_optimization(seq, metadata, species=species)
     assert len(res.index) > 0
 
 
