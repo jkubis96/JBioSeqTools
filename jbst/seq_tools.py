@@ -2913,7 +2913,7 @@ def codon_optimization(
                     ):
                         overlapping_df["new_triplets"][o] = aa_df.loc[0, "Triplet"]
                         overlapping_df["new_fraction"][o] = aa_df.loc[0, "Fraction"]
-                    elif aa_df.loc[1, "Triplet"] != str(
+                    elif len(aa_df) > 1 and aa_df.loc[1, "Triplet"] != str(
                         overlapping_df.loc[o, "triplets"]
                     ):
                         overlapping_df["new_triplets"][o] = aa_df.loc[1, "Triplet"]
@@ -3001,6 +3001,121 @@ def codon_optimization(
             "\nSomething went wrong - codon_optimization. Check the input or contact us!"
         )
         return None
+    
+    
+
+
+
+
+ skip_list = []
+ changed = []
+ motif_df = pd.DataFrame()
+
+ motifs_to_rm = list(set(to_rem['Sequence']))
+
+ r = 0
+ while True:
+     r += 1
+     print(f"\rRound {r} of repairing repeated motifs")
+
+     results = []
+
+     for nc in motifs_to_rm:
+         motif = nc * correct_rep
+         for match in re.finditer(motif, temporary_seq):
+             start = match.start()
+             end = match.end() - 1
+             if (start, end) not in skip_list:
+                 results.append({"motif": nc, "start": start, "end": end})
+
+     tmp_motif = pd.DataFrame(results)
+
+     if len(tmp_motif.index) == 0:
+         break
+
+     motif_df = tmp_motif.reset_index(drop=True)
+
+     triplets = [
+         temporary_seq[y : y + 3].upper()
+         for y in range(0, len(temporary_seq), 3)
+     ]
+
+     starts_end = [(y, y + 3) for y in range(0, len(temporary_seq), 3)]
+
+     trip_df = pd.DataFrame({"triplets": triplets, "range": starts_end})
+
+     trip_df[["start", "end"]] = pd.DataFrame(
+         trip_df["range"].tolist(), index=trip_df.index
+     )
+
+     for m in motif_df.index:
+         external_end = motif_df.loc[m, "end"]
+         external_start = motif_df.loc[m, "start"]
+
+         mask = (trip_df["start"] < external_end) & (
+             trip_df["end"] > external_start
+         )
+
+         overlapping_df = trip_df[mask].reset_index(drop=True)
+         overlapping_df = overlapping_df[~overlapping_df["range"].isin(changed)]
+
+         if len(overlapping_df.index) > 0:
+             break
+         else:
+             overlapping_df = None
+             skip_list.append((int(external_start), int(external_end)))
+
+     if isinstance(overlapping_df, pd.DataFrame):
+         overlapping_df["new_triplets"] = None
+         overlapping_df["new_fraction"] = None
+         overlapping_df["old_fraction"] = None
+
+         for o in overlapping_df.index:
+             aa = codons["Amino acid"][
+                 codons["Triplet"] == str(overlapping_df.loc[o, "triplets"])
+             ].values[0]
+             aa_df = codons[codons["Amino acid"] == str(aa)]
+             aa_df["count"] = [
+                 x.count(str(motif_df.loc[m, "motif"])) for x in aa_df["Triplet"]
+             ]
+
+             aa_df = aa_df.sort_values(
+                 ["count", "Fraction"], ascending=[True, False]
+             ).reset_index(drop=True)
+
+             overlapping_df["old_fraction"][o] = codons["Fraction"][
+                 codons["Triplet"] == str(overlapping_df.loc[o, "triplets"])
+             ].values[0]
+
+             if aa_df.loc[0, "Triplet"] != str(
+                 overlapping_df.loc[o, "triplets"]
+             ):
+                 overlapping_df["new_triplets"][o] = aa_df.loc[0, "Triplet"]
+                 overlapping_df["new_fraction"][o] = aa_df.loc[0, "Fraction"]
+             else:
+                 overlapping_df["new_triplets"][o] = None
+                 overlapping_df["new_fraction"][o] = None
+
+         overlapping_df = overlapping_df[overlapping_df["new_triplets"].notna()]
+
+         overlapping_df["diff"] = (
+             overlapping_df["old_fraction"] - overlapping_df["new_fraction"]
+         )
+         overlapping_df = overlapping_df.sort_values(
+             ["diff"], ascending=[True]
+         ).reset_index(drop=True)
+
+         if len(overlapping_df.index) > 0:
+             temporary_seq = list(temporary_seq)
+             temporary_seq[
+                 int(overlapping_df["start"][0]) : int(overlapping_df["end"][0])
+             ] = list(overlapping_df["new_triplets"][0])
+             temporary_seq = "".join(temporary_seq)
+             changed.append(
+                 (int(overlapping_df["start"][0]), int(overlapping_df["end"][0]))
+             )
+
+
 
 def check_restriction(sequence: str, metadata):
     """
