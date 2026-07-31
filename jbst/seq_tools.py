@@ -2993,6 +2993,13 @@ def codon_optimization(
         df_final["frequence"].append(seq_codon_fr2)
         df_final["GC%"].append(seq_codon_GC)
         df_final["GC%"].append(seq_tmp_GC_2)
+        s, mfe = RNA.fold("".join(seq_codon))
+        df_final["dot"].append(s)
+        df_final["MFE"].append(mfe)
+        del s, mfe
+        s, mfe = RNA.fold("".join(list(df[0])))
+        df_final["dot"].append(s)
+        df_final["MFE"].append(mfe)
 
         df_final = pd.DataFrame(df_final)
 
