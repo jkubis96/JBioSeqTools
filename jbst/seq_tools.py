@@ -2982,7 +2982,10 @@ def codon_optimization(
             "sequence_aa": [],
             "frequence": [],
             "GC%": [],
+            "dot": [],
+            "MFE": []
         }
+        
         df_final["status"].append("not_optimized")
         df_final["status"].append("optimized")
         df_final["sequence_na"].append("".join(seq_codon))
