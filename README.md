@@ -638,9 +638,48 @@ figure.savefig('predicted_structure.svg')
 #### 1.23. Prediction of RNAi on the provided sequence <a id="rnai-prediction"></a>
 
 ```
-RNAi_data =  st.FindRNAi(sequence, metadata, length = 23, n = 200, max_repeat_len = 3, max_off = 1, species = 'human', output = None, database_name = "refseq_select_rna",  evalue = 1e-3, outfmt =  5, word_size = 7, max_hsps = 20, reward = 1, penalty = -3, gapopen = 5, gapextend = 2, dust = "no", extension = 'xml')    
+RNAi_data =  st.FindRNAi(sequence, metadata, length = 21, n = 200, max_repeat_len = 3, max_off = 1, species = 'human', output = None, database_name = "refseq_select_rna",  evalue = 1e-3, outfmt =  5, word_size = 7, max_hsps = 20, reward = 1, penalty = -3, gapopen = 5, gapextend = 2, dust = "no", extension = 'xml')    
 ```
 
+```
+    This function predicts the set of RNAi's, based on properties defined by the user and provided target sequence. Obtained set of RNAi can be used to prepare siRNA, shRNA, etc.
+
+        Args:
+        sequence (str) - nucleotide sequence provided in UPAC (ATGC) code that will be used the for RNAi sequence estimation
+        metadata (dict) - set of metadata loaded vie load_metadata()
+        length (int) - length of searching RNAi sequences. Default: 23
+        n (int) - maximal number of selected RNAi. Default: 200
+        max_repeat_len (int) - maximal number of repeat the same nucleotide in a row eg. AAA. Default: 3
+        min_complementary (int) - minimal number of nucleotides that are self-complementary inside the RNAi sequence. Default: 5
+        max_off (int) - maximal number of patrialy off-targeted genes by predicted RNAi. Default: 1
+            *sometimes two genes are such similar that is difficult to create RNAi fully specific to one target eg. Human SMN1 & SMN2 genes
+        species (str) - specie for which the gene sequence is searching (human / mouse / rat / both* / both2* / multi* ). Default: 'human'
+
+                *both - gene sequences for Mus musculus and Homo sapiens
+                *both2 - gene sequences for Rattus norvegicus and Homo sapiens
+                *multi - gene sequences for Mus musculus, Rattus norvegicus, and Homo sapiens
+
+        output (str) - path to the TMP alignment file. If None then the current working directory and the TMP file are removed. Default: None
+        database_name (str) - NCBI database on which the algorithm searching RNAi is based. Default: "refseq_select_rna" (other databases are not installed, if you need to install another, contact us!)
+        evalue (int | float) - description under the link provided below. Default: 1e-3
+        outfmt (int | float) - description under the link provided below. Default: 5
+        word_size (int) - description under the link provided below. Default: 7
+        max_hsps (int) - description under the link provided below. Default: 0
+        reward (int | float) - description under the link provided below. Default: 1
+        penalty (int | float) - description under the link provided below. Default: -3
+        gapopen (int | float) - description under the link provided below. Default: 5
+        gapextend (int | float) - description under the link provided below. Default: 2
+        dust (str) - description under the link provided below. Default: "no"
+        extension (str) - extension of TMP file readable for application. Default: 'xml'
+
+
+        Link to variables explanation:
+        https://www.ncbi.nlm.nih.gov/books/NBK279684/table/appendices.T.options_common_to_all_blast/
+
+
+        Returns:
+            DataFrame: Data frame containing predicted RNAi sequence (sense / antisense), target, scores and statistics.
+```
 
 <br />
 
@@ -785,7 +824,7 @@ RNAi_data = st.remove_specific_to_sequence(RNAi_data, sequence, min_length=4)
 #### 1.26. Codon optimization <a id="optimize"></a>
 
 ```
-optimized_data = st.codon_otymization(sequence, metadata, species = 'human')
+optimized_data = st.codon_optimization(sequence, metadata, species = 'human')
 ```
 
 

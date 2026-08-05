@@ -1607,9 +1607,10 @@ def seuqence_to_protein(sequence: str, metadata):
 def FindRNAi(
     sequence: str,
     metadata,
-    length: int = 23,
+    length: int = 21,
     n: int = 1500,
     max_repeat_len: int = 3,
+    min_complementary: int = 5,
     max_off: int = 1,
     species: str = "human",
     output=None,
@@ -1635,6 +1636,7 @@ def FindRNAi(
        length (int) - length of searching RNAi sequences. Default: 23
        n (int) - maximal number of selected RNAi. Default: 200
        max_repeat_len (int) - maximal number of repeat the same nucleotide in a row eg. AAA. Default: 3
+       min_complementary (int) - minimal number of nucleotides that are self-complementary inside the RNAi sequence. Default: 5
        max_off (int) - maximal number of patrialy off-targeted genes by predicted RNAi. Default: 1
            *sometimes two genes are such similar that is difficult to create RNAi fully specific to one target eg. Human SMN1 & SMN2 genes
        species (str) - specie for which the gene sequence is searching (human / mouse / rat / both* / both2* / multi* ). Default: 'human'
@@ -1733,7 +1735,7 @@ def FindRNAi(
 
             return score, sequence
 
-        def find_self_complementarity(sequence, min_length=3):
+        def find_self_complementarity(sequence, min_length=5):
             complement = {"A": "T", "T": "A", "C": "G", "G": "C"}
             self_complementary_regions = []
 
@@ -2022,7 +2024,11 @@ def FindRNAi(
                     df["specificity"][i] = 1
 
                 df["complemenatry_regions"][i] = list(
-                    set(find_self_complementarity(df["RNAi_seq"][i], min_length=3))
+                    set(
+                        find_self_complementarity(
+                            df["RNAi_seq"][i], min_length=min_complementary
+                        )
+                    )
                 )
                 amount = 0
                 for l in df["complemenatry_regions"][i]:
@@ -2685,7 +2691,7 @@ def load_metadata(
             "capacity": capacity,
             "backbone": backbone,
             "restriction": restriction,
-            "motifs": cds_rm
+            "motifs": cds_rm,
         }
 
         print("\nMetadata has loaded successfully")
@@ -2694,8 +2700,6 @@ def load_metadata(
     except:
         print("\nSomething went wrong - load_metadata. Check the input or contact us!")
         return None
-
-
 
 
 def codon_optimization(
@@ -2726,8 +2730,7 @@ def codon_optimization(
             species = "human"
 
         codons = metadata["codons"]
-        motifs_to_rm = list(set(metadata["motifs"]['Sequence']))
-
+        motifs_to_rm = list(set(metadata["motifs"]["Sequence"]))
 
         codons = codons[codons["Species"] == species.lower()]
         seq_codon = [sequence[y : y + 3].upper() for y in range(0, len(sequence), 3)]
@@ -2843,7 +2846,7 @@ def codon_optimization(
                     end = match.end() - 1
                     if (start, end) not in skip_list:
                         results.append({"motif": nc, "start": start, "end": end})
-                        
+
             for motif in motifs_to_rm:
                 for match in re.finditer(motif, temporary_seq):
                     start = match.start()
@@ -2932,14 +2935,18 @@ def codon_optimization(
                 overlapping_df = overlapping_df.sort_values(
                     ["diff"], ascending=[True]
                 ).reset_index(drop=True)
-                
-                if len(overlapping_df['triplets']) > 1 and len(set(overlapping_df['triplets'])) == 1:
-                    
-                    ixn_c = (len(overlapping_df['triplets'])-1)//2
-                    
-                    overlapping_df = overlapping_df.iloc[ixn_c:ixn_c+1, :].reset_index(drop=True)
-                    
-                    
+
+                if (
+                    len(overlapping_df["triplets"]) > 1
+                    and len(set(overlapping_df["triplets"])) == 1
+                ):
+
+                    ixn_c = (len(overlapping_df["triplets"]) - 1) // 2
+
+                    overlapping_df = overlapping_df.iloc[
+                        ixn_c : ixn_c + 1, :
+                    ].reset_index(drop=True)
+
                 if len(overlapping_df.index) > 0:
                     temporary_seq = list(temporary_seq)
                     temporary_seq[
@@ -2949,7 +2956,6 @@ def codon_optimization(
                     changed.append(
                         (int(overlapping_df["start"][0]), int(overlapping_df["end"][0]))
                     )
-
 
         df[0] = [
             temporary_seq[y : y + 3].upper() for y in range(0, len(temporary_seq), 3)
@@ -2983,9 +2989,9 @@ def codon_optimization(
             "frequence": [],
             "GC%": [],
             "dot": [],
-            "MFE": []
+            "MFE": [],
         }
-        
+
         df_final["status"].append("not_optimized")
         df_final["status"].append("optimized")
         df_final["sequence_na"].append("".join(seq_codon))
@@ -3013,12 +3019,6 @@ def codon_optimization(
             "\nSomething went wrong - codon_optimization. Check the input or contact us!"
         )
         return None
-    
-    
-
-
-
-
 
 
 def check_restriction(sequence: str, metadata):
