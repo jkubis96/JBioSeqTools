@@ -2193,7 +2193,7 @@ def loop_complementary_adjustment(
 
 
 def remove_specific_to_sequence(
-    RNAi_data: pd.DataFrame, sequences, min_length: int = 10
+    RNAi_data: pd.DataFrame, sequences, min_length: int = 4
 ):
     """
     This function takes output DataFrame from Find RNAi() or loop_complementary_adjustment() reducing the RNAi score on their complementarity to the provided external genetic sequence. eg sequence after codon optimization which is not included in NCBI ref_seq db.

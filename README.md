@@ -1424,8 +1424,8 @@ input_dict = {
     
     # REQUIRED; if rnai_sequence is empty!
     # length of RNAi (defined by user)
-    # recomended range: 20–25
-    'rnai_length':20,
+    # recomended range: 19–25
+    'rnai_length':21,
 
     # OPTIONAL; if rnai_sequence is empty!
     # overhang sequence of RNAi sequence 3' end (defined by user)
@@ -1562,7 +1562,7 @@ input_dict = {
     'promoter_ncrna_name':'U6',
     'promoter_ncrna_sequence':'GAGGGCCTATTTCCCATGATTCCTTCATATTTGCATATACGATACAAGGCTGTTAGAGAGATAATTGGAATTAATTTGACTGTAAACACAAAGATATTAGTACAAAATACGTGACGTAGAAAGTAATAATTTCTTGGGTAGTTTGCAGTTTTAAAATTATGTTTTAAAATGGACTATCATATGCTTACCGTAACTTGAAAGTATTTCGATTTCTTGGCTTTATATATCTTGTGGAAAGGACGAAACACC',
     'rnai_sequence':'',
-    'rnai_length':20,
+    'rnai_length':21,
     'overhang_3_prime':'UU',
     'rnai_gene_name':'PAX3',
     'loop_sequence':'TAGTGAAGCCACAGATGTAC',
@@ -2173,8 +2173,8 @@ input_dict = {
 
     # REQUIRED; if rnai_sequence is empty!
     # length of RNAi (defined by user)
-    # recomended range: 20–25
-    'rnai_length':20,
+    # recomended range: 19–25
+    'rnai_length':21,
 
     # OPTIONAL; if rnai_sequence is empty!
     # overhang sequence of RNAi sequence 3' end (defined by user)
@@ -2220,7 +2220,7 @@ input_dict = {
     'vector_function':'rnai',
     'species':'human',
     'rnai_sequence':'',
-    'rnai_length':20,
+    'rnai_length':21,
     'overhang_3_prime':'UU',
     'rnai_gene_name':'KIT',
     'loop_sequence':'TAGTGAAGCCACAGATGTAC',
@@ -2568,8 +2568,8 @@ input_dict = {
 
     # REQUIRED; if rnai_sequence is empty!
     # length of RNAi (defined by user)
-    # recomended range: 20–25
-    'rnai_length':20,
+    # recomended range: 19–25
+    'rnai_length':21,
 
     # OPTIONAL; if rnai_sequence is empty!
     # overhang sequence of RNAi sequence 3' end (defined by user)
@@ -2606,7 +2606,7 @@ input_dict = {
     'species':'human',
     'rnai_type':'sirna',
     'rnai_sequence':'',
-    'rnai_length':20,
+    'rnai_length':21,
     'overhang_3_prime':'UU',
     'rnai_gene_name':'KIT',
     'loop_sequence':''
@@ -2621,7 +2621,7 @@ input_dict = {
     'species':'human',
     'rnai_type':'sh',
     'rnai_sequence':'',
-    'rnai_length':20,
+    'rnai_length':21,
     'overhang_3_prime':'UU',
     'rnai_gene_name':'KIT',
     'loop_sequence':'TAGTGAAGCCACAGATGTAC'

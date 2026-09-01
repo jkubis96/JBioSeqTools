@@ -100,6 +100,7 @@ def rnai_selection_to_vector(
             length=length,
             n=1500,
             max_repeat_len=3,
+            min_complementary=5,
             species=species,
             output=None,
             database_name="refseq_select_rna",
@@ -2761,7 +2762,7 @@ def create_vector_from_dict_transcription(
                         # tutaj-len
 
                         if "rnai_length" not in input_dict.keys():
-                            rnai_length = 23
+                            rnai_length = 21
                         else:
                             rnai_length = int(input_dict["rnai_length"])
 
@@ -3545,7 +3546,7 @@ def create_vector_from_dict_rnai(metadata, input_dict, show_plot=True, source=_c
                         print("\nThe consensus sequence was also unable to be created!")
 
                     if "rnai_length" not in input_dict.keys():
-                        rnai_length = 23
+                        rnai_length = 21
                     else:
                         rnai_length = int(input_dict["rnai_length"])
 
