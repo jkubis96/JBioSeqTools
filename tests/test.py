@@ -171,7 +171,7 @@ def test_rnai_pipeline():
     res = st.FindRNAi(
         seq,
         metadata,
-        length=23,
+        length=21,
         n=200,
         max_repeat_len=3,
         max_off=1,
